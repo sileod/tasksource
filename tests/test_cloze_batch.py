@@ -73,3 +73,14 @@ def test_tabmwp_reserves_free_answer_holdout_tables_and_keeps_solution_private()
     assert 'SECRET_SOLUTION' not in rows['train'][0]['inputs']
     assert json.loads(rows['train'][0]['metadata'])['solution']=='SECRET_SOLUTION'
     assert {r['reason'] for r in excluded}=={'not_multiple_choice','heldout_table'}
+
+
+def test_load_task_native_options_keeps_every_option(monkeypatch):
+    text=['bus','park','mall','zoo','home']
+    row=dict(id='1',question='Where?',question_concept='x',choices=dict(label=list('ABCDE'),text=text),answerKey='E')
+    rows=lambda n:Dataset.from_list([dict(row,id=str(i),question=f'Where {i}?') for i in range(n)])
+    monkeypatch.setattr(access,'load_dataset',lambda *a,**k:DatasetDict(train=rows(8),validation=rows(4)))
+    native=load_task('commonsense_qa',native_options=True)['train'][0]
+    assert [native[f'choice{i}'] for i in range(5)]==text and native['labels']==4
+    default=load_task('commonsense_qa')['train'][0]
+    assert len([k for k in default if k.startswith('choice')])==4 and default[f"choice{default['labels']}"]=='home'

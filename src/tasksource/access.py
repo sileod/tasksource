@@ -290,7 +290,8 @@ def load_preprocessing(tasks=tasks, **kwargs):
 def load_task(id=None, dataset_name=None,config_name=None,task_name=None,preprocessing_name=None,
          max_rows=None, max_rows_eval=None, multilingual=False, instruct=False,
          recast=None, prompted=False, seed=0, data_file_pins=None, soft=None, min_annotators=None,
-         vision=False, grounding=None, excluded_sources=(), extractive=False, **load_dataset_kwargs):
+         vision=False, grounding=None, excluded_sources=(), extractive=False, native_options=False,
+         **load_dataset_kwargs):
     """Load a standardized task. ``vision=True`` selects the visual catalog, ``extractive=True`` the
     extractive question answering catalog (SQuAD format; no recasts).
 
@@ -311,6 +312,9 @@ def load_task(id=None, dataset_name=None,config_name=None,task_name=None,preproc
     ``prompted=True`` appends the annotation's ``question`` to the inputs;
     otherwise the instruct and Jev recasts use it as their instruction. The
     question is also available as ``dataset.question``.
+
+    ``native_options=True`` keeps every multiple-choice option in source order (short rows padded
+    with None) instead of the gold plus sampled negatives, capped at four.
 
     ``recast`` is ``"instruct"``, ``"jev"`` or ``"label_nli"`` (classification as
     "This example is <label>." entailment, for zero-shot classification).
@@ -378,6 +382,8 @@ def load_task(id=None, dataset_name=None,config_name=None,task_name=None,preproc
     if recast == "jev" and not vision and isinstance(preprocessing, MultipleChoiceFields):
         # Jev permutes criteria itself and needs every source option.
         options = dict(gold_first=False, max_options=JEV_MAX_MC_OPTIONS)
+    elif native_options and isinstance(preprocessing, MultipleChoiceFields):
+        options = dict(gold_first=False, max_options=None)
     dataset= preprocessing(dataset,max_rows, max_rows_eval, seed=seed, pre_processed=pre_processed,
                            source_index=recast == "jev", **options)
     if grounding is not None:
