@@ -14,6 +14,7 @@ as originally defined; benchmark-specific loader limitations still apply.
 """
 import re
 import json
+import random
 import string
 
 from datasets import ClassLabel, Dataset, DatasetDict, Features, Value, load_dataset
@@ -346,7 +347,87 @@ garage__evidence_type = Classification('sentence1',labels='labels',
     question='Classify the passage as answering the question, related information, unknown, or outdated at the question date.',
     load_dataset_kwargs={'revision':SOURCE_REVISIONS['AmazonScience/GaRAGe']})
 
+# Retrieval as multiple choice: the query is the prompt, passages are free-text options. Every
+# distractor is a passage JUDGED non-answering for that same query (never an unjudged one), so the
+# options are retrieved look-alikes, not a label to game. Exactly four options; the gold position is
+# shuffled per item, seeded by its id. Items with fewer than three judged distractors are dropped.
+def _choice_row(item_id, prompt, gold, distractors, metadata):
+    rng=random.Random(item_id)
+    if len(distractors)<3:return None
+    options=[gold,*rng.sample(distractors,3)];rng.shuffle(options)
+    return dict(inputs=prompt,choices_list=options,labels=options.index(gold),
+                metadata=json.dumps(dict(id=item_id,**metadata),ensure_ascii=False,sort_keys=True))
+
+
+def _choice_dataset(rows):
+    rows=[r for r in rows if r]
+    features=Features(inputs=Value('string'),choices_list=[Value('string')],labels=Value('int64'),metadata=Value('string'))
+    return DatasetDict(train=Dataset.from_dict({k:[r[k] for r in rows] for k in features},features=features))
+
+
+def _garage_choice_rows(dataset):
+    """Per question: an ANSWER-THE-QUESTION passage against its RELATED-INFORMATION / UNKNOWN passages.
+    OUTDATED passages are left out: whether they answer hinges on dates, not on the text."""
+    def item(row):
+        passages=[(json.loads(r['metadata']),r['labels']) for r in _garage_records(row)]
+        text=lambda m:row['grounding'][m['passage_index']][m['citation']].strip()
+        gold=[text(m) for m,label in passages if label=='ANSWER-THE-QUESTION']
+        other=[text(m) for m,label in passages if label in ('RELATED-INFORMATION','UNKNOWN')]
+        if gold:
+            return _choice_row(row['sample_id'],f"Question date: {row['question_date']}\nQuestion: {row['question']}",
+                               gold[0],[t for t in dict.fromkeys(other) if t!=gold[0]],
+                               dict(question_complexity=row.get('question_complexity')))
+    return _choice_dataset(item(row) for split in dataset.values() for row in split)
+
+
+garage__passage_choice = MultipleChoice('inputs',choices_list='choices_list',labels='labels',
+    dataset_name='AmazonScience/GaRAGe',task_id='garage/passage-choice',complete_splits=False,
+    pre_process=_garage_choice_rows,metadata='metadata',preserve_choices=True,
+    question='Which passage answers the question?',
+    load_dataset_kwargs={'revision':SOURCE_REVISIONS['AmazonScience/GaRAGe']})
+
+
+def _followir_choice_rows(subset,changed):
+    """One item per relevant document. `changed`: the query with its CHANGED instruction; distractors are
+    documents relevant under the original instruction that the change made non-relevant (FollowIR's own
+    contrast). Otherwise: the original instruction against documents judged non-relevant under it."""
+    def rows(_):
+        d=load_followir(subset)
+        grades=lambda name:{(r['query-id'],r['corpus-id']):float(r['score']) for r in d[name]}
+        og,new=grades('qrels_og'),grades('qrels_changed')
+        doc={r['_id']:f"{r['title']}\n{r['text']}".strip() for r in d['corpus']}
+        out=[]
+        for q in d['queries']:
+            judged=sorted(k[1] for k in og if k[0]==q['_id'] and k[1] in doc)
+            gold=[c for c in judged if (new if changed else og)[q['_id'],c]>0]
+            neg=[c for c in judged if (og[q['_id'],c]>0 and new[q['_id'],c]==0 if changed else og[q['_id'],c]==0)]
+            prompt=f"{q['text']}\n{q['instruction_changed' if changed else 'instruction_og']}"
+            out+=[_choice_row(f"{subset}:{q['_id']}:{c}:{'changed' if changed else 'og'}",prompt,doc[c],
+                              [doc[n] for n in neg],dict(query_id=q['_id'],document_id=c)) for c in gold]
+        return _choice_dataset(out)
+    return rows
+
+
+def _followir_choice(subset,changed):
+    return MultipleChoice('inputs',choices_list='choices_list',labels='labels',
+        dataset_name=f'jhu-clsp/{subset}-instructions',config_name='queries',
+        task_id=f"followir/{subset}-{'instruction-' if changed else ''}choice",complete_splits=False,
+        pre_process=_followir_choice_rows(subset,changed),metadata='metadata',preserve_choices=True,
+        question='Which document is relevant to the query under its instructions?',
+        load_dataset_kwargs={'revision':SOURCE_REVISIONS[f'jhu-clsp/{subset}-instructions']})
+
+
+followir_robust04__choice=_followir_choice('robust04',False)
+followir_robust04__instruction_choice=_followir_choice('robust04',True)
+followir_core17__choice=_followir_choice('core17',False)
+followir_core17__instruction_choice=_followir_choice('core17',True)
+followir_news21__choice=_followir_choice('news21',False)
+followir_news21__instruction_choice=_followir_choice('news21',True)
+
 REASONS = {
+    'garage__passage_choice': 'GaRAGe is a human-annotated RAG evaluation benchmark; passages judged by its annotators',
+    **{f'followir_{s}__{v}': 'FollowIR human relevance judgments (TREC qrels re-annotated per instruction); evaluation only'
+       for s in ('robust04','core17','news21') for v in ('choice','instruction_choice')},
     'garage__answer_support': 'GaRAGe is a human-annotated RAG evaluation benchmark; the Hub train split is not a designed training partition',
     'garage__evidence_type': 'GaRAGe is a human-annotated RAG evaluation benchmark; the Hub train split is not a designed training partition',
     'abstrct_glaucoma': 'AbstRCT cross-domain transfer test set (Mayer et al. train on neoplasm only); no training abstracts',

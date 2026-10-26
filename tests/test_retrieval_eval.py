@@ -95,3 +95,29 @@ def test_garage_jev_retains_instructions_gold_and_source_identity():
     assert [r['criteria'][r['label']] for r in result]==['ANSWER-THE-QUESTION','OUTDATED']
     assert all(r['instructions']==task.question for r in result)
     assert {json.loads(r['metadata'])['split_group_id'] for r in result}=={'sample'}
+
+
+def test_choice_views_use_only_judged_distractors_and_shuffle_gold():
+    row=garage_row()
+    row['grounding']=[dict(cite_1=f'Passage {i}.',date='not defined') for i in range(6)]
+    row['evidence_correct']=['ANSWER-THE-QUESTION','RELATED-INFORMATION','UNKNOWN','OUTDATED','','RELATED-INFORMATION']
+    row['evidence_relevant']=row['evidence_cited']=['YES']*6
+    result=eval_only.garage__passage_choice(DatasetDict(train=Dataset.from_list([row])))['train']
+    options=[result[0][f'choice{i}'] for i in range(4)]
+    assert options[result[0]['labels']]=='Passage 0.'
+    assert set(options)=={'Passage 0.','Passage 1.','Passage 2.','Passage 5.'}  # never OUTDATED or unjudged
+    assert eval_only._choice_row('x','q','gold',['a','b'],{}) is None             # fewer than 3 judged distractors
+
+
+def test_followir_instruction_choice_contrasts_documents_the_change_made_irrelevant(monkeypatch):
+    docs=[dict(_id=f'd{i}',title='',text=f'doc {i}') for i in range(6)]
+    og=[1,1,1,1,0,0]; new=[1,0,0,0,0,0]
+    qrels=lambda g:Dataset.from_list([{'query-id':'q','corpus-id':f'd{i}','score':str(float(s))} for i,s in enumerate(g)])
+    monkeypatch.setattr(eval_only,'load_followir',lambda subset:DatasetDict(corpus=Dataset.from_list(docs),
+        queries=Dataset.from_list([dict(_id='q',text='query',instruction_og='OG',instruction_changed='CHANGED')]),
+        qrels_og=qrels(og),qrels_changed=qrels(new)))
+    rows=eval_only._followir_choice_rows('core17',True)(None)['train']
+    assert len(rows)==1 and rows[0]['inputs']=='query\nCHANGED'
+    assert set(rows[0]['choices_list'])=={'doc 0','doc 1','doc 2','doc 3'}
+    rows=eval_only._followir_choice_rows('core17',False)(None)['train']
+    assert len(rows)==0       # og: 4 relevant, only 2 judged non-relevant per item -> dropped

@@ -22,6 +22,18 @@ The three retrieval loaders return native tables, not classification examples. T
 | TREC RAG 2025 | `requests` with query and top-100 candidate passages, separate manual `qrels` | 105 requests, 10,500 candidates; 10,284 manual judgments |
 | GaRAGe | Two canonical `Classification` annotations | 2,366 source records; 25,949 labeled passages per view |
 
+## Multiple-choice views
+
+The same human judgments, recast as free-text multiple choice for scoring: the query is the prompt and four passages are the options. Every distractor is a passage judged non-answering for that same query; unjudged passages are never used. The gold position is shuffled per item (seeded by its id), and items with fewer than three judged distractors are dropped.
+
+| View | Gold | Distractors | Items |
+|---|---|---|---|
+| `garage__passage_choice` | first ANSWER-THE-QUESTION passage | RELATED-INFORMATION / UNKNOWN passages of the question (OUTDATED excluded: it depends on dates) | 1,240 |
+| `followir_<subset>__choice` | each document relevant under the original instruction | documents judged non-relevant under it | robust04 1,752; core17 1,090; news21 1,192 |
+| `followir_<subset>__instruction_choice` | each document relevant under the changed instruction | documents the change made non-relevant (FollowIR's own contrast) | robust04 973; core17 654; news21 523 |
+
+Shortcut baselines (chance .25): FollowIR longest/shortest/prompt-overlap pickers score .21–.28. On GaRAGe, the passage sharing the most question words is gold in .46 of items, longest .32; a consumer that needs a lexical-shortcut-free leg must rebalance those items.
+
 ## Native retrieval judgments
 
 BRIGHT loads the original `examples` config, not the model-rewritten query configs. Match its `gold_ids` to corpus `id` within the selected domain, and honor `excluded_ids`. Gold reasoning/answers remain native evaluation annotations; use only `query` as model input. No unjudged document is assigned a negative label.
