@@ -147,7 +147,7 @@ class Preprocessing(DotWiz):
         
         # field annotated with a string
         substitutions = {v:k for k,v in self.to_dict().items()
-            if (k and k not in {'splits','dataset_name','config_name','task_id','load_dataset_kwargs','question'}
+            if (k and k not in {'splits','dataset_name','config_name','task_id','load_dataset_kwargs','question','provenance'}
             and type(v)==str and k!=v)}
 
         dataset=dataset.remove_columns([c for c in substitutions.values() if c in dataset['train'].features and c not in substitutions])
@@ -162,7 +162,7 @@ class Preprocessing(DotWiz):
 
         dataset = align_empty_splits(dataset)
         dataset=dataset.remove_columns(  # question is metadata, never a column
-            get_column_names(dataset)-(set(self.to_dict().keys())-{'question'}
+            get_column_names(dataset)-(set(self.to_dict().keys())-{'question','provenance'}
             - ({'metadata'} if self.metadata is None else set())) - {SOURCE_INDEX})
         if 'metadata' in get_column_names(dataset):
             def encode_metadata(row):
@@ -388,6 +388,10 @@ class SharedFields:
     # into the question and keep sentence1 as the state. Raw columns stay unchanged.
     question: str = None
     metadata: object = None  # optional source provenance, normalized to a JSON string
+    # How the text was written, not where the rows came from: 'human' (people wrote each item),
+    # 'templated' (a program filled templates; crowd-written templates count), 'llm' (a model
+    # verbalized a programmatic backbone). None = unrecorded. Metadata, never a column.
+    provenance: str = None
     ordinal: bool = False  # labels are an ordered scale, listed in order (Jev asks part as score)
     score_only: bool = False  # explicitly request score decisions for an ordered label set
     complete_splits: bool = True  # opt out for source-grouped native partitions

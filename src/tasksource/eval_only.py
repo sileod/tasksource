@@ -16,6 +16,7 @@ import re
 import json
 import random
 import string
+from ast import literal_eval
 
 from datasets import ClassLabel, Dataset, DatasetDict, Features, Value, load_dataset
 
@@ -24,7 +25,7 @@ from .metadata import (bigbench_discriminative_english, blimp_hard as blimp_hard
                        imppres_presupposition, imppres_implicature)
 from .metadata.configs import MMLU
 from .preprocess import Preprocessing, Classification, MultipleChoice, cat, constant, get, name
-from .preprocess import ExtractiveQA
+from .preprocess import ExtractiveQA, Seq2SeqLM
 from .metadata.source_revisions import SOURCE_REVISIONS
 
 
@@ -424,7 +425,202 @@ followir_core17__instruction_choice=_followir_choice('core17',True)
 followir_news21__choice=_followir_choice('news21',False)
 followir_news21__instruction_choice=_followir_choice('news21',True)
 
+# Reasoning-depth probes: benchmarks whose items carry a depth (hops, operations, objects) or that
+# test transfer of procedural reasoning to human-written text. `provenance` records how each text
+# was written, since a templated or model-verbalized benchmark measures something different from a
+# human-written one; the per-row depth is in `metadata`. Revisions pinned inline.
+_MENU = re.compile(r'^\(([A-Z])\)\s*')
+
+
+def _rows(dataset, fn):
+    """Every source split (all evaluation) flattened through ``fn`` into the train slot."""
+    return DatasetDict(train=Dataset.from_list([r for rows in dataset.values() for row in rows for r in fn(row)]))
+
+
+def _musr_rows(dataset):
+    def fn(row):
+        yield {'inputs': f"{row['narrative'].strip()}\n\n{row['question'].strip()}",
+               'choices_list': literal_eval(row['choices']), 'labels': row['answer_index'],
+               'metadata': {'domain': row['_split']}}
+    return _rows(DatasetDict({k: v.add_column('_split', [k] * len(v)) for k, v in dataset.items()}), fn)
+
+
+musr = MultipleChoice('inputs', choices_list='choices_list', labels='labels', dataset_name='TAUR-Lab/MuSR',
+    load_dataset_kwargs={'revision': '7c365b439a222150f317764d4f16ae6c96d7d94a'}, pre_process=_musr_rows,
+    metadata='metadata', preserve_choices=True, splits=['train', None, None], complete_splits=False,
+    provenance='llm')  # GPT-4 narratives written from generated reasoning trees
+
+
+def _agieval_rows(dataset):
+    # The query embeds an "Answer Choices: (A)..." menu and an "A: Among A through E" cue: both removed,
+    # so options are scored as text. Items with several golds are dropped.
+    def fn(row):
+        if len(row['gold']) == 1 and ' Answer Choices:' in row['query']:
+            body = row['query'].split(' Answer Choices:')[0]
+            passage, _, question = body.rpartition('Q: ')
+            yield {'inputs': f"{passage.strip()}\n{question.strip()}".strip(),
+                   'choices_list': [_MENU.sub('', c).strip() for c in row['choices']], 'labels': row['gold'][0]}
+    return _rows(dataset, fn)
+
+
+def _agieval(name, revision):
+    return MultipleChoice('inputs', choices_list='choices_list', labels='labels', dataset_name=f'hails/agieval-{name}',
+        task_id=f'agieval/{name}', load_dataset_kwargs={'revision': revision}, pre_process=_agieval_rows,
+        preserve_choices=True, splits=['train', None, None], complete_splits=False, provenance='human')
+
+
+agieval_lsat_ar = _agieval('lsat-ar', '052cc636b612f5563329dd182fb6c2cad56681c8')
+agieval_lsat_lr = _agieval('lsat-lr', 'd876c675a8d47aa4d8a6d682ca8400b7d2ffe1c4')
+agieval_logiqa_en = _agieval('logiqa-en', 'e01aa0f040456cd8d58ee9986a58b64e26c1b782')
+
+
+def _knowlogic_rows(dataset):
+    # English items with a single gold only; `level` is the paper's difficulty (reasoning steps).
+    def fn(row):
+        keys = sorted(row['options'])
+        if row['language'] == 'en' and len(row['answer']) == 1:
+            yield {'inputs': f"{row['text'].strip()}\n{row['question'].strip()}", 'labels': keys.index(row['answer'][0]),
+                   'choices_list': [str(row['options'][k]) for k in keys],
+                   'metadata': {'level': row['level'], 'domain': row['domain'], 'id': row['id']}}
+    return _rows(dataset, fn)
+
+
+knowlogic = MultipleChoice('inputs', choices_list='choices_list', labels='labels', dataset_name='Pokerwf/KnowLogic',
+    load_dataset_kwargs={'revision': '0ec9463a4f675804bc9c3a0603b6d64f4b416a09', 'data_files': {'test': 'test.jsonl'}},
+    pre_process=_knowlogic_rows, metadata='metadata', preserve_choices=True, splits=['train', None, None],
+    complete_splits=False, provenance='templated')
+
+
+BBH_DEPTH = {f'{task}_{n}_objects': k for task in ('logical_deduction', 'tracking_shuffled_objects')
+             for n, k in (('three', 3), ('five', 5), ('seven', 7))} | {'temporal_sequences': None}
+
+
+def _bbh_rows(dataset, config):
+    # "Options:\n(A) ..." menu removed from the input; the target letter becomes the option's text.
+    def fn(row):
+        body, _, menu = row['input'].partition('\nOptions:\n')
+        options = {m.group(1): line[m.end():].strip() for line in menu.splitlines() if (m := _MENU.match(line))}
+        letter = row['target'].strip('()')
+        if options and letter in options:
+            keys = sorted(options)
+            yield {'inputs': body.strip(), 'choices_list': [options[k] for k in keys], 'labels': keys.index(letter),
+                   'metadata': {'task': config, 'objects': BBH_DEPTH[config]}}
+    return _rows(dataset, fn)
+
+
+def _bbh(config):
+    return MultipleChoice('inputs', choices_list='choices_list', labels='labels', dataset_name='lukaemon/bbh',
+        config_name=config, task_id=f'bbh/{config}', pre_process=lambda ds: _bbh_rows(ds, config),
+        load_dataset_kwargs={'revision': '982bb89fd79532a8ac676a61fc42eb1aeec63f99'}, metadata='metadata',
+        preserve_choices=True, splits=['train', None, None], complete_splits=False, provenance='templated')
+
+
+bbh_temporal_sequences = _bbh('temporal_sequences')
+bbh_logical_deduction_three_objects = _bbh('logical_deduction_three_objects')
+bbh_logical_deduction_five_objects = _bbh('logical_deduction_five_objects')
+bbh_logical_deduction_seven_objects = _bbh('logical_deduction_seven_objects')
+bbh_tracking_shuffled_objects_three_objects = _bbh('tracking_shuffled_objects_three_objects')
+bbh_tracking_shuffled_objects_five_objects = _bbh('tracking_shuffled_objects_five_objects')
+bbh_tracking_shuffled_objects_seven_objects = _bbh('tracking_shuffled_objects_seven_objects')
+
+
+def _divlogic(split, provenance):
+    return MultipleChoice(cat(['context', 'question']), choices_list='answers', labels='label',
+        dataset_name='ttchungc/DivLogicEval', task_id=f'divlogiceval/{split}',
+        load_dataset_kwargs={'revision': 'a925260b360a37346781671c668d5824b3ade262'},
+        splits=[split, None, None], complete_splits=False, preserve_choices=True, provenance=provenance)
+
+
+divlogiceval__polished = _divlogic('polished', 'llm')       # LLM-rewritten from the unpolished compositions
+divlogiceval__unpolished = _divlogic('unpolished', 'templated')  # NLI sentences composed by formula
+
+
+def _proverqa_rows(dataset):
+    labels = {'A': 'True', 'B': 'False', 'C': 'Uncertain'}
+    def fn(row):
+        yield {'sentence1': row['context'].strip(), 'sentence2': row['question'].split('uncertain? ', 1)[-1].strip(),
+               'labels': labels[row['answer']], 'metadata': {'id': row['id']}}
+    return _rows(dataset, fn)
+
+
+def _proverqa(level):
+    return Classification('sentence1', 'sentence2', 'labels', dataset_name='opendatalab/ProverQA', task_id=f'proverqa/{level}',
+        load_dataset_kwargs={'revision': 'e2561beed450272690da658d21ae667570dbbafc',
+                             'data_files': {'test': f'dev/{level}.json'}},
+        pre_process=_proverqa_rows, metadata='metadata', splits=['train', None, None], complete_splits=False,
+        question='Based on the above information, is the statement true, false, or uncertain?',
+        provenance='llm')  # an LLM verbalizes prover-generated first-order-logic chains
+
+
+proverqa__easy = _proverqa('easy')      # 1-2 steps
+proverqa__medium = _proverqa('medium')  # 3-5 steps
+proverqa__hard = _proverqa('hard')      # 6-9 steps
+
+
+def _clutrr_rows(dataset):
+    def fn(row):
+        a, b = literal_eval(row['query'])  # "('Ashley', 'Nicholas')"
+        yield {'sentence1': re.sub(r'[\[\]]', '', row['story']), 'sentence2': f'How is {b} related to {a}?', 'labels': row['target_text'],
+               'metadata': {'hops': len(literal_eval(row['edge_types'])), 'task_name': row['task_name']}}
+    return _rows(DatasetDict(test=dataset['test']), fn)
+
+
+clutrr_gen = Classification('sentence1', 'sentence2', 'labels', dataset_name='CLUTRR/v1',
+    task_id='clutrr/gen-test2to10', pre_process=_clutrr_rows, metadata='metadata',
+    # v1.py is a loader script; read the Hub's parquet conversion at a pinned commit
+    load_dataset_kwargs={'revision': '6e5a7ac1425b8009b81ebc78c4f2b4d8ccd77722',
+                         'data_files': {'test': 'gen_train234_test2to10/test/0000.parquet'}},
+    splits=['train', None, None], complete_splits=False,
+    provenance='templated')  # stories stitched from crowd-paraphrased relation templates; 2-10 hops
+
+
+def _gsm_infinite_rows(dataset):
+    def fn(row):
+        # The first user turn defines the template's terms ("total number of adult animals" excludes
+        # newborns, unmentioned means zero); kept, minus its chain-of-thought and answer-format requests.
+        terms = row['messages'][1]['content'].split(' Explain your calculation')[0].strip()
+        answer = re.search(r'Answer:\s*(-?\d+)', row['solution'])
+        if answer:
+            yield {'prompt': f"{terms}\n\n{row['problem'].strip()}\n{row['question'].strip()}", 'output': answer.group(1),
+                   'metadata': {'ops': row['op'], 'template': row['template'], 'mode': row['mode']}}
+    return _rows(dataset, fn)
+
+
+gsm_infinite_medium = Seq2SeqLM('prompt', 'output', dataset_name='InfiniAILab/gsm_infinite_medium_0',
+    task_id='gsm-infinite/medium-0', pre_process=_gsm_infinite_rows, metadata='metadata',
+    load_dataset_kwargs={'revision': 'c6c5ab433565ddfe3e38e22be165b5c40e6bd576'},
+    splits=['train', None, None], complete_splits=False, provenance='templated')  # ops 2-30, no filler context
+
+
+def _synthworlds_rows(dataset):
+    def fn(row):
+        docs = '\n\n'.join(row['gold_docs'])
+        yield {'prompt': f"{docs}\n\nQuestion: {row['query'].strip()}", 'output': row['gold_answers'][0],
+               'metadata': {'id': row['instance_id'], 'answers': row['gold_answers'], 'hops': len(row['gold_docs'])}}
+    return _rows(dataset, fn)
+
+
+def _synthworlds(world):
+    return Seq2SeqLM('prompt', 'output', dataset_name='kenqgu/SynthWorlds', config_name=f'qa-{world}',
+        task_id=f'synthworlds/qa-{world}', pre_process=_synthworlds_rows, metadata='metadata',
+        load_dataset_kwargs={'revision': 'd0f02ed540fe8b50b74fcf30eb7f342fd7dcae49'},
+        splits=['train', None, None], complete_splits=False, provenance='llm')
+
+
+synthworlds__real = _synthworlds('rm')       # documents about real entities: knowledge can shortcut the hops
+synthworlds__synthetic = _synthworlds('sm')  # same graph, entities renamed: only the documents help
+
+
 REASONS = {
+    'musr': 'MuSR is a 756-item evaluation benchmark (murder mysteries, object placements, team allocation); test only',
+    **{f'agieval_{n}': 'AGIEval is an evaluation suite built from admission exams; test only' for n in ('lsat_ar', 'lsat_lr', 'logiqa_en')},
+    'knowlogic': 'KnowLogic is a test-only reasoning benchmark (levels 1-3)',
+    **{f'bbh_{c}': 'BIG-Bench Hard is an evaluation suite; test only' for c in BBH_DEPTH},
+    **{f'divlogiceval__{s}': 'DivLogicEval is a test-only logic benchmark' for s in ('polished', 'unpolished')},
+    **{f'proverqa__{s}': 'ProverQA dev split is its benchmark; provergen-5000 train is the separate training set' for s in ('easy', 'medium', 'hard')},
+    'clutrr_gen': 'CLUTRR systematic-generalization test (2-10 hops); training stories are 2-4 hops',
+    'gsm_infinite_medium': 'GSM-Infinite is an evaluation generator, released as test sets per operation count',
+    **{f'synthworlds__{w}': 'SynthWorlds is a test-only knowledge-vs-reasoning control' for w in ('real', 'synthetic')},
     'garage__passage_choice': 'GaRAGe is a human-annotated RAG evaluation benchmark; passages judged by its annotators',
     **{f'followir_{s}__{v}': 'FollowIR human relevance judgments (TREC qrels re-annotated per instruction); evaluation only'
        for s in ('robust04','core17','news21') for v in ('choice','instruction_choice')},

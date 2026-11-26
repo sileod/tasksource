@@ -1944,7 +1944,7 @@ winowhy = Classification('sentence', lambda x: f'In "{x["wnli_sent1"]}", {x["wnl
 
 robustLR = Classification("context","statement","label", dataset_name="tasksource/robustLR")
 
-cluttr = Classification("story", "query", "label", dataset_name="tasksource/clutrr")
+cluttr = Classification("story", "query", "label", dataset_name="tasksource/clutrr", provenance="templated")
 
 logical_fallacy = Classification("source_article", labels="logical_fallacies", dataset_name="tasksource/logical-fallacy",
     max_examples=1000)  # noisy labels ("intentional", "fallacy of relevance" on plain data); about 20% flagged
@@ -2154,7 +2154,7 @@ para_rules = Classification(
     dataset_name="qbao775/PARARULE-Plus")
 
 proofwriter_deduction = Classification("theory","question","answer",
-    dataset_name="tasksource/proofwriter") #open world assumption
+    dataset_name="tasksource/proofwriter", provenance="templated") #open world assumption
 
 logical_entailment = Classification("A","B","label",dataset_name='tasksource/logical-entailment',
     question="Does propositional formula text_A logically entail formula text_B?")

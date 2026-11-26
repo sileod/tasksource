@@ -3619,5 +3619,578 @@
       "docs/retrieval-evaluation.md"
     ],
     "reconsider_if": "A genuine training partition is released and benchmark overlap is checked."
+  },
+  {
+    "name": "MuSR",
+    "annotation": "tasksource.eval_only.musr",
+    "scope": "dataset",
+    "tasks": [
+      "musr"
+    ],
+    "huggingface": [
+      "TAUR-Lab/MuSR"
+    ],
+    "github": [],
+    "papers": [
+      {
+        "url": "https://arxiv.org/abs/2310.16049"
+      }
+    ],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "MuSR is a 756-item evaluation benchmark (murder mysteries, object placements, team allocation); test only",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "TAUR-Lab/MuSR": "7c365b439a222150f317764d4f16ae6c96d7d94a"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/TAUR-Lab/MuSR/blob/7c365b439a222150f317764d4f16ae6c96d7d94a/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "llm"
+  },
+  {
+    "name": "AGIEval AR-LSAT",
+    "annotation": "tasksource.eval_only.agieval_lsat_ar",
+    "scope": "dataset",
+    "tasks": [
+      "agieval/lsat-ar"
+    ],
+    "huggingface": [
+      "hails/agieval-lsat-ar"
+    ],
+    "github": [],
+    "papers": [
+      {
+        "url": "https://arxiv.org/abs/2304.06364"
+      }
+    ],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "AGIEval is an evaluation suite built from admission exams; test only",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "hails/agieval-lsat-ar": "052cc636b612f5563329dd182fb6c2cad56681c8"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/hails/agieval-lsat-ar/blob/052cc636b612f5563329dd182fb6c2cad56681c8/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "human"
+  },
+  {
+    "name": "AGIEval LSAT-LR",
+    "annotation": "tasksource.eval_only.agieval_lsat_lr",
+    "scope": "dataset",
+    "tasks": [
+      "agieval/lsat-lr"
+    ],
+    "huggingface": [
+      "hails/agieval-lsat-lr"
+    ],
+    "github": [],
+    "papers": [
+      {
+        "url": "https://arxiv.org/abs/2304.06364"
+      }
+    ],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "AGIEval is an evaluation suite built from admission exams; test only",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "hails/agieval-lsat-lr": "d876c675a8d47aa4d8a6d682ca8400b7d2ffe1c4"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/hails/agieval-lsat-lr/blob/d876c675a8d47aa4d8a6d682ca8400b7d2ffe1c4/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "human"
+  },
+  {
+    "name": "AGIEval LogiQA (English)",
+    "annotation": "tasksource.eval_only.agieval_logiqa_en",
+    "scope": "dataset",
+    "tasks": [
+      "agieval/logiqa-en"
+    ],
+    "huggingface": [
+      "hails/agieval-logiqa-en"
+    ],
+    "github": [],
+    "papers": [
+      {
+        "url": "https://arxiv.org/abs/2304.06364"
+      }
+    ],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "AGIEval is an evaluation suite built from admission exams; test only",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "hails/agieval-logiqa-en": "e01aa0f040456cd8d58ee9986a58b64e26c1b782"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/hails/agieval-logiqa-en/blob/e01aa0f040456cd8d58ee9986a58b64e26c1b782/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "human"
+  },
+  {
+    "name": "KnowLogic (English)",
+    "annotation": "tasksource.eval_only.knowlogic",
+    "scope": "dataset",
+    "tasks": [
+      "knowlogic"
+    ],
+    "huggingface": [
+      "Pokerwf/KnowLogic"
+    ],
+    "github": [],
+    "papers": [],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "KnowLogic is a test-only reasoning benchmark (levels 1-3)",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "Pokerwf/KnowLogic": "0ec9463a4f675804bc9c3a0603b6d64f4b416a09"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/Pokerwf/KnowLogic/blob/0ec9463a4f675804bc9c3a0603b6d64f4b416a09/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "templated"
+  },
+  {
+    "name": "BIG-Bench Hard logical deduction three objects",
+    "annotation": "tasksource.eval_only.bbh_logical_deduction_three_objects",
+    "scope": "dataset",
+    "tasks": [
+      "bbh/logical_deduction_three_objects"
+    ],
+    "huggingface": [
+      "lukaemon/bbh"
+    ],
+    "github": [],
+    "papers": [
+      {
+        "url": "https://arxiv.org/abs/2210.09261"
+      }
+    ],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "BIG-Bench Hard is an evaluation suite; test only",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "lukaemon/bbh": "982bb89fd79532a8ac676a61fc42eb1aeec63f99"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/lukaemon/bbh/blob/982bb89fd79532a8ac676a61fc42eb1aeec63f99/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "templated"
+  },
+  {
+    "name": "BIG-Bench Hard logical deduction five objects",
+    "annotation": "tasksource.eval_only.bbh_logical_deduction_five_objects",
+    "scope": "dataset",
+    "tasks": [
+      "bbh/logical_deduction_five_objects"
+    ],
+    "huggingface": [
+      "lukaemon/bbh"
+    ],
+    "github": [],
+    "papers": [
+      {
+        "url": "https://arxiv.org/abs/2210.09261"
+      }
+    ],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "BIG-Bench Hard is an evaluation suite; test only",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "lukaemon/bbh": "982bb89fd79532a8ac676a61fc42eb1aeec63f99"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/lukaemon/bbh/blob/982bb89fd79532a8ac676a61fc42eb1aeec63f99/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "templated"
+  },
+  {
+    "name": "BIG-Bench Hard logical deduction seven objects",
+    "annotation": "tasksource.eval_only.bbh_logical_deduction_seven_objects",
+    "scope": "dataset",
+    "tasks": [
+      "bbh/logical_deduction_seven_objects"
+    ],
+    "huggingface": [
+      "lukaemon/bbh"
+    ],
+    "github": [],
+    "papers": [
+      {
+        "url": "https://arxiv.org/abs/2210.09261"
+      }
+    ],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "BIG-Bench Hard is an evaluation suite; test only",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "lukaemon/bbh": "982bb89fd79532a8ac676a61fc42eb1aeec63f99"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/lukaemon/bbh/blob/982bb89fd79532a8ac676a61fc42eb1aeec63f99/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "templated"
+  },
+  {
+    "name": "BIG-Bench Hard tracking shuffled objects three objects",
+    "annotation": "tasksource.eval_only.bbh_tracking_shuffled_objects_three_objects",
+    "scope": "dataset",
+    "tasks": [
+      "bbh/tracking_shuffled_objects_three_objects"
+    ],
+    "huggingface": [
+      "lukaemon/bbh"
+    ],
+    "github": [],
+    "papers": [
+      {
+        "url": "https://arxiv.org/abs/2210.09261"
+      }
+    ],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "BIG-Bench Hard is an evaluation suite; test only",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "lukaemon/bbh": "982bb89fd79532a8ac676a61fc42eb1aeec63f99"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/lukaemon/bbh/blob/982bb89fd79532a8ac676a61fc42eb1aeec63f99/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "templated"
+  },
+  {
+    "name": "BIG-Bench Hard tracking shuffled objects five objects",
+    "annotation": "tasksource.eval_only.bbh_tracking_shuffled_objects_five_objects",
+    "scope": "dataset",
+    "tasks": [
+      "bbh/tracking_shuffled_objects_five_objects"
+    ],
+    "huggingface": [
+      "lukaemon/bbh"
+    ],
+    "github": [],
+    "papers": [
+      {
+        "url": "https://arxiv.org/abs/2210.09261"
+      }
+    ],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "BIG-Bench Hard is an evaluation suite; test only",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "lukaemon/bbh": "982bb89fd79532a8ac676a61fc42eb1aeec63f99"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/lukaemon/bbh/blob/982bb89fd79532a8ac676a61fc42eb1aeec63f99/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "templated"
+  },
+  {
+    "name": "BIG-Bench Hard tracking shuffled objects seven objects",
+    "annotation": "tasksource.eval_only.bbh_tracking_shuffled_objects_seven_objects",
+    "scope": "dataset",
+    "tasks": [
+      "bbh/tracking_shuffled_objects_seven_objects"
+    ],
+    "huggingface": [
+      "lukaemon/bbh"
+    ],
+    "github": [],
+    "papers": [
+      {
+        "url": "https://arxiv.org/abs/2210.09261"
+      }
+    ],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "BIG-Bench Hard is an evaluation suite; test only",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "lukaemon/bbh": "982bb89fd79532a8ac676a61fc42eb1aeec63f99"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/lukaemon/bbh/blob/982bb89fd79532a8ac676a61fc42eb1aeec63f99/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "templated"
+  },
+  {
+    "name": "BIG-Bench Hard temporal sequences",
+    "annotation": "tasksource.eval_only.bbh_temporal_sequences",
+    "scope": "dataset",
+    "tasks": [
+      "bbh/temporal_sequences"
+    ],
+    "huggingface": [
+      "lukaemon/bbh"
+    ],
+    "github": [],
+    "papers": [
+      {
+        "url": "https://arxiv.org/abs/2210.09261"
+      }
+    ],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "BIG-Bench Hard is an evaluation suite; test only",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "lukaemon/bbh": "982bb89fd79532a8ac676a61fc42eb1aeec63f99"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/lukaemon/bbh/blob/982bb89fd79532a8ac676a61fc42eb1aeec63f99/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "templated"
+  },
+  {
+    "name": "DivLogicEval (polished)",
+    "annotation": "tasksource.eval_only.divlogiceval__polished",
+    "scope": "dataset",
+    "tasks": [
+      "divlogiceval/polished"
+    ],
+    "huggingface": [
+      "ttchungc/DivLogicEval"
+    ],
+    "github": [],
+    "papers": [],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "DivLogicEval is a test-only logic benchmark",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "ttchungc/DivLogicEval": "a925260b360a37346781671c668d5824b3ade262"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/ttchungc/DivLogicEval/blob/a925260b360a37346781671c668d5824b3ade262/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "llm"
+  },
+  {
+    "name": "DivLogicEval (unpolished)",
+    "annotation": "tasksource.eval_only.divlogiceval__unpolished",
+    "scope": "dataset",
+    "tasks": [
+      "divlogiceval/unpolished"
+    ],
+    "huggingface": [
+      "ttchungc/DivLogicEval"
+    ],
+    "github": [],
+    "papers": [],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "DivLogicEval is a test-only logic benchmark",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "ttchungc/DivLogicEval": "a925260b360a37346781671c668d5824b3ade262"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/ttchungc/DivLogicEval/blob/a925260b360a37346781671c668d5824b3ade262/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "templated"
+  },
+  {
+    "name": "ProverQA easy",
+    "annotation": "tasksource.eval_only.proverqa__easy",
+    "scope": "dataset",
+    "tasks": [
+      "proverqa/easy"
+    ],
+    "huggingface": [
+      "opendatalab/ProverQA"
+    ],
+    "github": [],
+    "papers": [],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "ProverQA dev split is its benchmark; provergen-5000 train is the separate training set",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "opendatalab/ProverQA": "e2561beed450272690da658d21ae667570dbbafc"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/opendatalab/ProverQA/blob/e2561beed450272690da658d21ae667570dbbafc/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "llm"
+  },
+  {
+    "name": "ProverQA medium",
+    "annotation": "tasksource.eval_only.proverqa__medium",
+    "scope": "dataset",
+    "tasks": [
+      "proverqa/medium"
+    ],
+    "huggingface": [
+      "opendatalab/ProverQA"
+    ],
+    "github": [],
+    "papers": [],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "ProverQA dev split is its benchmark; provergen-5000 train is the separate training set",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "opendatalab/ProverQA": "e2561beed450272690da658d21ae667570dbbafc"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/opendatalab/ProverQA/blob/e2561beed450272690da658d21ae667570dbbafc/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "llm"
+  },
+  {
+    "name": "ProverQA hard",
+    "annotation": "tasksource.eval_only.proverqa__hard",
+    "scope": "dataset",
+    "tasks": [
+      "proverqa/hard"
+    ],
+    "huggingface": [
+      "opendatalab/ProverQA"
+    ],
+    "github": [],
+    "papers": [],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "ProverQA dev split is its benchmark; provergen-5000 train is the separate training set",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "opendatalab/ProverQA": "e2561beed450272690da658d21ae667570dbbafc"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/opendatalab/ProverQA/blob/e2561beed450272690da658d21ae667570dbbafc/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "llm"
+  },
+  {
+    "name": "CLUTRR generalization test",
+    "annotation": "tasksource.eval_only.clutrr_gen",
+    "scope": "dataset",
+    "tasks": [
+      "clutrr/gen-test2to10"
+    ],
+    "huggingface": [
+      "CLUTRR/v1"
+    ],
+    "github": [],
+    "papers": [
+      {
+        "url": "https://arxiv.org/abs/1908.06177"
+      }
+    ],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "CLUTRR systematic-generalization test (2-10 hops); training stories are 2-4 hops",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "CLUTRR/v1": "6e5a7ac1425b8009b81ebc78c4f2b4d8ccd77722"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/CLUTRR/v1/blob/6e5a7ac1425b8009b81ebc78c4f2b4d8ccd77722/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "templated"
+  },
+  {
+    "name": "GSM-Infinite medium",
+    "annotation": "tasksource.eval_only.gsm_infinite_medium",
+    "scope": "dataset",
+    "tasks": [
+      "gsm-infinite/medium-0"
+    ],
+    "huggingface": [
+      "InfiniAILab/gsm_infinite_medium_0"
+    ],
+    "github": [],
+    "papers": [],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "GSM-Infinite is an evaluation generator, released as test sets per operation count",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "InfiniAILab/gsm_infinite_medium_0": "c6c5ab433565ddfe3e38e22be165b5c40e6bd576"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/InfiniAILab/gsm_infinite_medium_0/blob/c6c5ab433565ddfe3e38e22be165b5c40e6bd576/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "templated"
+  },
+  {
+    "name": "SynthWorlds QA (real mapping)",
+    "annotation": "tasksource.eval_only.synthworlds__real",
+    "scope": "dataset",
+    "tasks": [
+      "synthworlds/qa-rm"
+    ],
+    "huggingface": [
+      "kenqgu/SynthWorlds"
+    ],
+    "github": [],
+    "papers": [],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "SynthWorlds is a test-only knowledge-vs-reasoning control",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "kenqgu/SynthWorlds": "d0f02ed540fe8b50b74fcf30eb7f342fd7dcae49"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/kenqgu/SynthWorlds/blob/d0f02ed540fe8b50b74fcf30eb7f342fd7dcae49/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "llm"
+  },
+  {
+    "name": "SynthWorlds QA (synthetic mapping)",
+    "annotation": "tasksource.eval_only.synthworlds__synthetic",
+    "scope": "dataset",
+    "tasks": [
+      "synthworlds/qa-sm"
+    ],
+    "huggingface": [
+      "kenqgu/SynthWorlds"
+    ],
+    "github": [],
+    "papers": [],
+    "status": "parked",
+    "reason_code": "evaluation_only",
+    "reason": "SynthWorlds is a test-only knowledge-vs-reasoning control",
+    "checked_on": "2026-11-26",
+    "source_revisions": {
+      "kenqgu/SynthWorlds": "d0f02ed540fe8b50b74fcf30eb7f342fd7dcae49"
+    },
+    "evidence": [
+      "https://huggingface.co/datasets/kenqgu/SynthWorlds/blob/d0f02ed540fe8b50b74fcf30eb7f342fd7dcae49/README.md"
+    ],
+    "reconsider_if": "Never as training data: it is a reasoning-depth/transfer probe for procedural training data.",
+    "provenance": "llm"
   }
 ]
